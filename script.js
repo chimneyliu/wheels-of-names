@@ -70,41 +70,66 @@ function playWin() {
 }
 
 
-// Load State from Storage
-function loadState() {
-    const storedNames = localStorage.getItem('wheelNames');
-    const storedSelected = localStorage.getItem('wheelSelected');
-    const storedRepeat = localStorage.getItem('wheelRepeat');
-    const storedHistory = localStorage.getItem('wheelHistory');
+// State Synchronization
+let isUpdating = false;
 
-    if (storedNames) {
-        names = JSON.parse(storedNames);
-    } else {
-        // Default names for first run
-        names = ['Alice', 'Bob', 'Charlie', 'David', 'Eve', 'Frank'];
+// Load State from API
+async function loadState() {
+    try {
+        const response = await fetch('/api/state');
+        if (!response.ok) throw new Error('Failed to fetch state');
+
+        const data = await response.json();
+
+        // Only update local state if new data is different to avoid glitches
+        // SimpleJSON stringify comparison for now
+        const currentData = { names, selectedNames, history, allowRepeat: repeatToggle.checked };
+        const newState = {
+            names: data.names,
+            selectedNames: data.selectedNames,
+            history: data.history,
+            allowRepeat: data.allowRepeat
+        };
+
+        if (JSON.stringify(currentData) !== JSON.stringify(newState)) {
+            names = data.names || [];
+            selectedNames = data.selectedNames || [];
+            history = data.history || [];
+            repeatToggle.checked = data.allowRepeat || false;
+
+            updateUI();
+
+            // Only redraw if not spinning to prevent animation glitch
+            if (!isSpinning) {
+                drawWheel();
+            }
+            renderHistory();
+        }
+    } catch (err) {
+        console.error("Error loading state:", err);
     }
-
-    if (storedSelected) {
-        selectedNames = JSON.parse(storedSelected);
-    }
-
-    if (storedRepeat) {
-        repeatToggle.checked = JSON.parse(storedRepeat);
-    }
-
-    if (storedHistory) {
-        history = JSON.parse(storedHistory);
-    }
-
-    updateUI();
-    renderHistory();
 }
 
-function saveState() {
-    localStorage.setItem('wheelNames', JSON.stringify(names));
-    localStorage.setItem('wheelSelected', JSON.stringify(selectedNames));
-    localStorage.setItem('wheelRepeat', JSON.stringify(repeatToggle.checked));
-    localStorage.setItem('wheelHistory', JSON.stringify(history));
+async function saveState() {
+    if (isUpdating) return;
+    isUpdating = true;
+
+    try {
+        await fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                names,
+                selectedNames,
+                history,
+                allowRepeat: repeatToggle.checked
+            })
+        });
+    } catch (err) {
+        console.error("Error saving state:", err);
+    } finally {
+        isUpdating = false;
+    }
 }
 
 // Get active names based on mode
@@ -116,8 +141,11 @@ function getActiveNames() {
     }
 }
 
-// Initial Setup
-loadState();
+// Initial Setup & Polling
+loadState().then(() => {
+    // Start polling after initial load
+    setInterval(loadState, 3000); // Check every 3 seconds
+});
 
 // Note: Canvas dimensions are 800x800 in HTML (updated)
 const centerX = 400;
