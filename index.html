@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spinning Wheel</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Team Spinner</h1>
+            <p>Spin to pick a winner!</p>
+        </header>
+
+        <main class="main-layout">
+            <div class="wheel-section">
+                <div class="wheel-container">
+                    <canvas id="wheelCanvas" width="800" height="800"></canvas>
+                    <div class="pointer"></div>
+                </div>
+
+                <div class="controls">
+                    <button id="spinBtn" class="primary-btn">SPIN</button>
+                </div>
+
+                <div class="options">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="repeatToggle">
+                        <span class="slider"></span>
+                        <span class="label-text">Allow Repeat Selection</span>
+                    </label>
+                    <button id="resetBtn" class="secondary-btn hidden">Reset Wheel</button>
+                </div>
+
+                <div id="inactiveContainer" class="inactive-area hidden">
+                    <h3>Inactive Users (Click to Restore)</h3>
+                    <div id="inactiveList" class="chips-container"></div>
+                </div>
+
+                <button id="manageBtn" class="text-btn">Manage Names</button>
+            </div>
+
+            <aside class="sidebar-history">
+                <h2>History</h2>
+                <ul id="historyList"></ul>
+                <button id="clearHistoryBtn" class="clear-btn">Clear History</button>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Modal for Name Management -->
+    <div id="nameModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Manage Names</h2>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="namesInput" placeholder="Enter names, one per line..."></textarea>
+                <div class="modal-actions">
+                    <button id="saveNamesBtn" class="primary-btn">Save Names</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div id="celebration" class="celebration-overlay hidden">
+        <h2 id="winnerName">Winner!</h2>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
