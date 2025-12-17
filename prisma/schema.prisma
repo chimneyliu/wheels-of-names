@@ -11,3 +11,12 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model WheelState {
+  id            Int      @id @default(1)
+  names         String[]
+  selectedNames String[]
+  history       Json     // Stores array of { name, timestamp } objects
+  allowRepeat   Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+}
